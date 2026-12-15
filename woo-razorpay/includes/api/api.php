@@ -62,7 +62,7 @@ function rzp1ccInitRestApi()
         array(
             'methods'             => 'POST',
             'callback'            => 'createWcOrder',
-            'permission_callback' => 'checkAuthCredentials',
+            'permission_callback' => 'rzp1ccCheckRestNonce',
         )
     );
 
@@ -88,7 +88,7 @@ function rzp1ccInitRestApi()
         array(
             'methods'             => 'POST',
             'callback'            => 'saveCartAbandonmentData',
-            'permission_callback' => 'checkAuthCredentials',
+            'permission_callback' => 'rzp1ccCheckRestNonce',
         )
     );
 
@@ -99,7 +99,7 @@ function rzp1ccInitRestApi()
         array(
             'methods'             => 'POST',
             'callback'            => 'fetchCartData',
-            'permission_callback' => 'checkAuthCredentials',
+            'permission_callback' => 'rzp1ccCheckRestNonce',
         )
     );
 
@@ -109,7 +109,7 @@ function rzp1ccInitRestApi()
         array(
             'methods'             => 'POST',
             'callback'            => 'createCartData',
-            'permission_callback' => 'checkAuthCredentials',
+            'permission_callback' => 'rzp1ccCheckRestNonce',
         )
     );
 
@@ -124,7 +124,7 @@ function rzp1ccInitRestApi()
         array(
             'methods'             => 'POST',
             'callback'            => 'validateGiftCardData',
-            'permission_callback' => 'checkAuthCredentials',
+            'permission_callback' => 'checkHmacSignature',
         )
     );
 
@@ -154,6 +154,21 @@ function initCustomerSessionAndCart()
     }
 
     initCartCommon();
+}
+
+/**
+ * Params of a 1cc route the store page calls. Pages cached before the cookie field left rzp1ccCheckoutData
+ * still post the shopper's cookies; they are dropped here, so they are never used, logged or tracked.
+ *
+ * @param WP_REST_Request $request
+ * @return array
+ */
+function rzp1ccPageRequestParams(WP_REST_Request $request)
+{
+    $params = $request->get_params();
+    unset($params['cookies']);
+
+    return $params;
 }
 
 function initCartCommon()

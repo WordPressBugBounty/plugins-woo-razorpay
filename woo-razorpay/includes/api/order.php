@@ -32,13 +32,13 @@ function createWcOrder(WP_REST_Request $request)
     {
         rzpLogInfo("createWcOrder");
         global $woocommerce;
-        $params           = $request->get_params();
+        $params           = rzp1ccPageRequestParams($request);
         $logObj           = array();
         $logObj['api']    = 'createWcOrder';
         $logObj['params'] = $params;
 
         // fetching wp_woocommerce_session_ from cookies
-        $sessionVal = array_filter($params['cookies'], function($key) {
+        $sessionVal = array_filter($_COOKIE, function($key) {
             return strpos($key, 'wp_woocommerce_session_') === 0;
         }, ARRAY_FILTER_USE_KEY);
 
@@ -57,21 +57,6 @@ function createWcOrder(WP_REST_Request $request)
             }
         }
 
-        $nonce     = $request->get_header('X-WP-Nonce');
-        $verifyReq = wp_verify_nonce($nonce, 'wp_rest');
-
-        if ($verifyReq === false) {
-            $response['status']  = false;
-            $response['message'] = 'Authentication failed';
-
-            $statusCode            = 401;
-            $logObj['status_code'] = $statusCode;
-            $logObj['response']    = $response;
-            rzpLogError(json_encode($logObj));
-
-            return new WP_REST_Response($response, $statusCode);
-        }
-        
         initCartCommon();
 
         // check if cart is empty
@@ -368,7 +353,7 @@ function updateOrderStatus($orderId, $orderStatus)
 function wooSaveCheckoutUTMFields($order, $params)
 {
     $pysData                = [];
-    $cookieData             = $params['cookies'];
+    $cookieData             = $_COOKIE;
     $getQuery               = $params['requestData'];
     $browserTime            = $params['dateTime'];
     $pysData['pys_landing'] = isset($cookieData['pys_landing_page']) ? ($cookieData['pys_landing_page']) : "";
